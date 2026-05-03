@@ -36,6 +36,7 @@ export async function fetchExpenseData(): Promise<Expense[]> {
     // Skip header row and map to Expense objects
     // Column order: Timestamp, Date, Amount, Expense Type, Category, Sub-Category, Payment Method, Description
     const expenses: Expense[] = rows.slice(1).map((row) => ({
+      timestamp: row[0] || '',      // Timestamp (column A)
       date: row[1] || '',           // Date (column B)
       category: row[4] || '',       // Category (column E)
       subCategory: row[5] || '',    // Sub-Category (column F)
@@ -79,9 +80,10 @@ export async function fetchExpenseDataPublic(): Promise<Expense[]> {
     const expenses: Expense[] = lines.slice(1)
       .filter(line => line.trim())
       .map(line => {
-        const values = line.split(',');
+        const values = parseCSVLine(line);
         // Column order: Timestamp, Date, Amount, Expense Type, Category, Sub-Category, Payment Method, Description
         return {
+          timestamp: values[0]?.replace(/"/g, '') || '',      // Timestamp (column A)
           date: values[1]?.replace(/"/g, '') || '',           // Date (column B)
           category: values[4]?.replace(/"/g, '') || '',       // Category (column E)
           subCategory: values[5]?.replace(/"/g, '') || '',    // Sub-Category (column F)
@@ -98,4 +100,26 @@ export async function fetchExpenseDataPublic(): Promise<Expense[]> {
     console.error('Error fetching public CSV:', error);
     throw new Error('Failed to fetch expense data from public sheet');
   }
+}
+
+function parseCSVLine(line: string): string[] {
+  const result: string[] = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+
+    if (char === '"') {
+      inQuotes = !inQuotes;
+    } else if (char === ',' && !inQuotes) {
+      result.push(current.replace(/^"|"$/g, ''));
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+
+  result.push(current.replace(/^"|"$/g, ''));
+  return result;
 }

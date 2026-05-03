@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, memo } from 'react';
 import { ProcessedExpense } from '@/lib/types';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { useApp } from '@/context/AppContext';
@@ -13,7 +13,7 @@ const COLORS = {
   Savings: '#10b981',
 };
 
-export default function ExpenseTypePie({ expenses }: ExpenseTypePieProps) {
+function ExpenseTypePie({ expenses }: ExpenseTypePieProps) {
   const { darkMode } = useApp();
 
   const expenseTypeData = useMemo(() => {
@@ -77,3 +77,5 @@ export default function ExpenseTypePie({ expenses }: ExpenseTypePieProps) {
     </div>
   );
 }
+
+export default memo(ExpenseTypePie);

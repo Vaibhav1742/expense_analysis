@@ -6,24 +6,25 @@ interface MonthlyChartProps {
   data: MonthlyData[];
 }
 
-function MonthlyChart({ data }: MonthlyChartProps) {
+function MonthlyChart({ data, darkMode }: MonthlyChartProps & { darkMode?: boolean }) {
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-      <h2 className="text-xl font-bold mb-4">Monthly Expense Trend</h2>
+    <div className={`${darkMode ? 'bg-gray-900' : 'bg-white'} rounded-lg shadow-md p-6 mb-6`}>
+      <h2 className={`text-xl font-bold mb-4 ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>Monthly Expense Trend</h2>
       <ResponsiveContainer width="100%" height={300}>
         <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" />
+          <CartesianGrid strokeDasharray="3 3" stroke={darkMode ? '#374151' : '#e5e7eb'} />
           <XAxis 
             dataKey="monthName" 
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: 12, fill: darkMode ? '#d1d5db' : '#374151' }}
+            stroke={darkMode ? '#9ca3af' : '#6b7280'}
             angle={-45}
             textAnchor="end"
             height={80}
           />
-          <YAxis tick={{ fontSize: 12 }} />
+          <YAxis tick={{ fontSize: 12, fill: darkMode ? '#d1d5db' : '#374151' }} stroke={darkMode ? '#9ca3af' : '#6b7280'} />
           <Tooltip 
             formatter={(value: number) => `₹${value.toLocaleString()}`}
-            contentStyle={{ backgroundColor: '#f9fafb', border: '1px solid #e5e7eb' }}
+            contentStyle={{ backgroundColor: darkMode ? '#1f2937' : '#f9fafb', border: `1px solid ${darkMode ? '#374151' : '#e5e7eb'}`, color: darkMode ? '#f3f4f6' : '#111827' }}
           />
           <Legend />
           <Line 

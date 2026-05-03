@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 import { getCategoryIcon, getExpenseTypeIcon } from '@/lib/iconMapping';
@@ -11,58 +11,52 @@ export default function ComparePage() {
   const [month1, setMonth1] = useState<string>('');
   const [month2, setMonth2] = useState<string>('');
 
-  if (!data) return null;
-
   // Get all unique months in chronological order
   const allMonths = useMemo(() => {
+    if (!data) return [];
     const months = Array.from(new Set(data.expenses.map(e => e.monthName)));
     return months.sort((a, b) => {
       const monthA = data.expenses.find(e => e.monthName === a)?.month || '';
       const monthB = data.expenses.find(e => e.monthName === b)?.month || '';
       return monthA.localeCompare(monthB);
     });
-  }, [data.expenses]);
+  }, [data]);
 
   // Set default months (latest two months)
-  useMemo(() => {
+  useEffect(() => {
     if (allMonths.length >= 2 && !month1 && !month2) {
       setMonth2(allMonths[allMonths.length - 1]);
       setMonth1(allMonths[allMonths.length - 2]);
     } else if (allMonths.length === 1 && !month1) {
       setMonth1(allMonths[0]);
     }
-  }, [allMonths, month1, month2]);
+  }, [allMonths]);
 
   // Get expenses for each month
   const month1Expenses = useMemo(() => 
-    data.expenses.filter(e => e.monthName === month1),
-    [data.expenses, month1]
+    data ? data.expenses.filter(e => e.monthName === month1) : [],
+    [data, month1]
   );
 
   const month2Expenses = useMemo(() => 
-    data.expenses.filter(e => e.monthName === month2),
-    [data.expenses, month2]
+    data ? data.expenses.filter(e => e.monthName === month2) : [],
+    [data, month2]
   );
+
+  if (!data) return null;
 
   // Calculate totals
-  const month1Total = useMemo(() => 
-    month1Expenses.reduce((sum, e) => sum + e.amount, 0),
-    [month1Expenses]
-  );
+  const month1Total =
+    month1Expenses.reduce((sum, e) => sum + e.amount, 0);
 
-  const month2Total = useMemo(() => 
-    month2Expenses.reduce((sum, e) => sum + e.amount, 0),
-    [month2Expenses]
-  );
+  const month2Total =
+    month2Expenses.reduce((sum, e) => sum + e.amount, 0);
 
   // Calculate change percentage
-  const changePercent = useMemo(() => {
-    if (month1Total === 0) return 0;
-    return ((month2Total - month1Total) / month1Total) * 100;
-  }, [month1Total, month2Total]);
+  const changePercent = month1Total === 0 ? 0 : ((month2Total - month1Total) / month1Total) * 100;
 
   // Category comparison
-  const categoryComparison = useMemo(() => {
+  const categoryComparison = (() => {
     const allCategories = Array.from(new Set([...month1Expenses, ...month2Expenses].map(e => e.category)));
     
     return allCategories.map(category => {
@@ -78,10 +72,10 @@ export default function ComparePage() {
         difference: Math.round(month2Amount - month1Amount),
       };
     }).sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference));
-  }, [month1Expenses, month2Expenses]);
+  })();
 
   // Expense type comparison
-  const expenseTypeComparison = useMemo(() => {
+  const expenseTypeComparison = (() => {
     const allTypes = Array.from(new Set([...month1Expenses, ...month2Expenses].map(e => e.expenseType)));
     
     return allTypes.map(type => {
@@ -94,16 +88,14 @@ export default function ComparePage() {
         month2: Math.round(month2Amount),
       };
     });
-  }, [month1Expenses, month2Expenses]);
+  })();
 
   // Radar chart data for category comparison
-  const radarData = useMemo(() => {
-    return categoryComparison.slice(0, 8).map(cat => ({
-      category: cat.category.length > 15 ? cat.category.slice(0, 12) + '...' : cat.category,
-      [month1]: cat.month1,
-      [month2]: cat.month2,
-    }));
-  }, [categoryComparison, month1, month2]);
+  const radarData = categoryComparison.slice(0, 8).map(cat => ({
+    category: cat.category.length > 15 ? cat.category.slice(0, 12) + '...' : cat.category,
+    [month1]: cat.month1,
+    [month2]: cat.month2,
+  }));
 
   // Transaction count comparison
   const month1Count = month1Expenses.length;

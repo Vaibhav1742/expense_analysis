@@ -1,6 +1,8 @@
 // TypeScript interfaces for expense data
 
 export interface Expense {
+  id?: number;
+  timestamp: string;
   date: string;
   category: string;
   subCategory: string;

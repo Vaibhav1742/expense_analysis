@@ -27,8 +27,8 @@ export default function Home() {
               Category-wise breakdowns
             </li>
             <li className="flex items-center">
-              <span className="mr-2">🔄</span>
-              Live sync with Google Sheets
+              <span className="mr-2">➕</span>
+              Add expenses directly from the app
             </li>
           </ul>
         </div>
@@ -41,7 +41,7 @@ export default function Home() {
         </Link>
 
         <p className="mt-6 text-sm text-gray-500">
-          Data updates automatically from your Google Sheets
+          Your personal expense data, always up to date
         </p>
       </div>
     </div>

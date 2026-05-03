@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { MonthlyData } from '@/lib/types';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
 import { useApp } from '@/context/AppContext';
@@ -6,7 +7,7 @@ interface MonthlyComparisonChartProps {
   data: MonthlyData[];
 }
 
-export default function MonthlyComparisonChart({ data }: MonthlyComparisonChartProps) {
+function MonthlyComparisonChart({ data }: MonthlyComparisonChartProps) {
   const { darkMode } = useApp();
 
   // Sort data chronologically
@@ -73,3 +74,5 @@ export default function MonthlyComparisonChart({ data }: MonthlyComparisonChartP
     </div>
   );
 }
+
+export default memo(MonthlyComparisonChart);

@@ -266,6 +266,7 @@ export default function DataExplorerPage() {
             setCategoryFilter([]);
             setSubCategoryFilter([]);
             setExpenseTypeFilter([]);
+            setMonthFilter([]);
             setCurrentPage(1);
           }}
           className={`px-4 py-2 rounded-lg font-medium ${

@@ -31,38 +31,34 @@ export function throttle<T extends (...args: any[]) => any>(
   };
 }
 
-// Memoization helper
-export function memoize<T extends (...args: any[]) => any>(fn: T): T {
-  const cache = new Map();
+// Memoize function for expensive calculations
+export function memoize<T extends (...args: any[]) => any>(
+  func: T
+): T {
+  const cache = new Map<string, ReturnType<T>>();
   return ((...args: Parameters<T>) => {
     const key = JSON.stringify(args);
     if (cache.has(key)) {
-      return cache.get(key);
+      return cache.get(key)!;
     }
-    const result = fn(...args);
+    const result = func(...args);
     cache.set(key, result);
     return result;
   }) as T;
 }
 
-// Check if an object is deeply equal (for React.memo comparison)
-export function deepEqual(obj1: any, obj2: any): boolean {
-  if (obj1 === obj2) return true;
-  
-  if (typeof obj1 !== 'object' || typeof obj2 !== 'object' || obj1 === null || obj2 === null) {
-    return false;
+// Deep equality check
+export function deepEqual(a: any, b: any): boolean {
+  if (a === b) return true;
+  if (a == null || b == null) return false;
+  if (typeof a !== typeof b) return false;
+
+  if (typeof a === 'object') {
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+    return keysA.every(key => deepEqual(a[key], b[key]));
   }
-  
-  const keys1 = Object.keys(obj1);
-  const keys2 = Object.keys(obj2);
-  
-  if (keys1.length !== keys2.length) return false;
-  
-  for (const key of keys1) {
-    if (!keys2.includes(key) || !deepEqual(obj1[key], obj2[key])) {
-      return false;
-    }
-  }
-  
-  return true;
+
+  return false;
 }

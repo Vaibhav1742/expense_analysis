@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { ProcessedExpense, KPI, MonthlyData, CategoryData } from '@/lib/types';
 
 interface DashboardData {
@@ -105,30 +105,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const getFilteredExpenses = (): ProcessedExpense[] => {
+  const getFilteredExpenses = useCallback((): ProcessedExpense[] => {
     if (!data) return [];
 
     return data.expenses.filter(expense => {
-      // Date range filter (using standardized dateStr field)
       if (filters.dateRange.start && expense.dateStr < filters.dateRange.start) return false;
       if (filters.dateRange.end && expense.dateStr > filters.dateRange.end) return false;
-
-      // Category filter
       if (filters.categories.length > 0 && !filters.categories.includes(expense.category)) return false;
-
-      // Sub-category filter
       if (filters.subCategories.length > 0 && !filters.subCategories.includes(expense.subCategory)) return false;
-
-      // Expense type filter
       if (filters.expenseTypes.length > 0 && !filters.expenseTypes.includes(expense.expenseType)) return false;
-
-      // Payment method filter
       if (filters.paymentMethods.length > 0 && !filters.paymentMethods.includes(expense.paymentMethod)) return false;
-
-      // Amount range filter
       if (expense.amount < filters.amountRange.min || expense.amount > filters.amountRange.max) return false;
 
-      // Search term filter
       if (filters.searchTerm) {
         const searchLower = filters.searchTerm.toLowerCase();
         return (
@@ -140,7 +128,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       return true;
     });
-  };
+  }, [data, filters]);
 
   return (
     <AppContext.Provider

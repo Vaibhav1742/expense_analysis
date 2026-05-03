@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { KPI } from '@/lib/types';
 import { useApp } from '@/context/AppContext';
 import { Wallet, Receipt } from 'lucide-react';
@@ -6,7 +7,7 @@ interface KPICardsProps {
   kpis: KPI;
 }
 
-export default function KPICards({ kpis }: KPICardsProps) {
+function KPICards({ kpis }: KPICardsProps) {
   const { darkMode } = useApp();
   
   const cards = [
@@ -54,3 +55,5 @@ export default function KPICards({ kpis }: KPICardsProps) {
     </div>
   );
 }
+
+export default memo(KPICards);

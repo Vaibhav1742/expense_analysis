@@ -175,7 +175,7 @@ export default function DashboardPage() {
 
       {/* Charts - Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <MonthlyChart data={filteredMonthlyData} />
+        <MonthlyChart data={filteredMonthlyData} darkMode={darkMode} />
         <CategoryPie data={filteredCategoryData} />
       </div>
 

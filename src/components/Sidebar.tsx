@@ -7,6 +7,7 @@ import { useApp } from '@/context/AppContext';
 
 const navItems = [
   { name: 'Overview', path: '/dashboard', icon: '📊' },
+  { name: 'Add Expense', path: '/dashboard/add', icon: '➕' },
   { name: 'Data Explorer', path: '/dashboard/data-explorer', icon: '📋' },
   { name: 'Drilldown', path: '/dashboard/drilldown', icon: '🔍' },
   { name: 'Explorer', path: '/dashboard/explorer', icon: '🌲' },

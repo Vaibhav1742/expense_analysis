@@ -96,7 +96,8 @@ export function getCategoryData(expenses: Expense[]): CategoryData[] {
 
 // Utility functions
 function round(num: number, decimals: number = 2): number {
-  return Math.round(num * 100) / 100;
+  const factor = Math.pow(10, decimals);
+  return Math.round(num * factor) / factor;
 }
 
 function median(numbers: number[]): number {
